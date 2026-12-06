@@ -764,14 +764,3 @@ See [Context](attributes/Context.md) for detailed usage.
 | `rawDataItem('key')` | Raw data value |
 | `rawDataItemExists('key')` | Check raw data key |
 | `strictProperty('name')` | Direct property access |
-
-## Testing
-
-```bash
-composer install
-vendor/bin/phpunit
-```
-
-## License
-
-Apache-2.0
