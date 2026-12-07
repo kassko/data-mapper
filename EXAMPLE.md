@@ -11,7 +11,7 @@ class Person
 {
     #[Property(sourceField: 'first_name')]
     private ?string $firstName = null;
-    
+
     #[Property(sourceField: 'last_name')]
     private ?string $lastName = null;
 }
@@ -34,23 +34,23 @@ use Kassko\DataMapper\ObjectExtension\LoadableTrait;
 class User
 {
     use LoadableTrait;
-    
+
     private int $id;
-    
+
     #[SinglePropDataSource(
         class: UserNameService::class,
         method: 'getName',
         args: ['#id']
     )]
     private ?string $name = null;
-    
+
     #[SinglePropDataSource(
         class: UserAvatarService::class,
         method: 'getAvatar',
         args: ['#id']
     )]
     private ?string $avatar = null;
-    
+
     public function getName(): ?string
     {
         $this->loadProperty('name');
@@ -80,26 +80,26 @@ use Kassko\DataMapper\ObjectExtension\LoadableTrait;
 class Person
 {
     use LoadableTrait;
-    
+
     private int $id;
-    
+
     // Only ONE property explicitly references the MultiPropDataSource
     #[DataSourceRef(id: 'personData')]
     #[Property(sourceField: 'first_name')]
     private ?string $firstName = null;
-    
+
     // Cross-hydrated automatically from 'last_name' key in the returned data
     #[Property(sourceField: 'last_name')]
     private ?string $lastName = null;
-    
+
     // Cross-hydrated automatically from 'email' key in the returned data
     private ?string $email = null;
-    
+
     public function __construct(int $id)
     {
         $this->id = $id;
     }
-    
+
     public function getFirstName(): ?string
     {
         $this->loadProperty('firstName');
@@ -125,16 +125,16 @@ use Kassko\DataMapper\ObjectExtension\LoadableTrait;
 class Person
 {
     use LoadableTrait;
-    
+
     private int $id;
-    
+
     // From multi-property source - ONE explicit reference
     #[DataSourceRef(id: 'personData')]
     private ?string $firstName = null;
-    
+
     // Cross-hydrated from 'personData' result
     private ?string $lastName = null;
-    
+
     // From single-property source (independent)
     #[SinglePropDataSource(
         class: AvatarService::class,
@@ -162,31 +162,31 @@ use Kassko\DataMapper\ObjectExtension\LoadableTrait;
 class Organization
 {
     use LoadableTrait;
-    
+
     // depth=0: Only Department scalars (name, code). Team is NOT hydrated.
     #[SinglePropDataSource(class: DeptService::class, method: 'get')]
     #[Property(class: Department::class)]
     #[Loading(depth: 0)]
     private ?Department $shallowDept = null;
-    
+
     // depth=1: Department + Team (but not Employee)
     #[SinglePropDataSource(class: DeptService::class, method: 'get')]
     #[Property(class: Department::class)]
     #[Loading(depth: 1)]
     private ?Department $deptWithTeam = null;
-    
+
     // depth=2: Department + Team + Employee (all levels)
     #[SinglePropDataSource(class: DeptService::class, method: 'get')]
     #[Property(class: Department::class)]
     #[Loading(depth: 2)]
     private ?Department $fullDept = null;
-    
+
     // No depth limit (default): hydrate all nested levels
     #[SinglePropDataSource(class: DeptService::class, method: 'get')]
     #[Property(class: Department::class)]
     #[Loading]
     private ?Department $unlimitedDept = null;
-    
+
     public function getShallowDept(): ?Department
     {
         $this->loadProperty('shallowDept');
@@ -301,7 +301,7 @@ class Order
         mapping: ['billing_street' => 'street', 'billing_city' => 'city']
     )]
     private ?Address $billingAddress = null;
-    
+
     #[Property(
         class: Address::class,
         mapping: ['delivery_street' => 'street', 'delivery_city' => 'city']
@@ -321,7 +321,7 @@ class Person
 {
     private ?string $firstName = null;
     private ?string $lastName = null;
-    
+
     // Each item in the addresses array will be hydrated as an Address object
     #[Property(itemClass: Address::class)]
     private ?array $addresses = null;
@@ -359,10 +359,10 @@ Properties with instantiable class typehints are automatically hydrated **withou
 class Person
 {
     private ?string $firstName = null;
-    
+
     // No #[Property] attribute needed - uses native typehint
     private ?Address $address = null;
-    
+
     // Custom collection class - also auto-hydrated
     private ?AddressCollection $addresses = null;
 }
@@ -370,7 +370,7 @@ class Person
 class AddressCollection
 {
     private array $addresses = [];
-    
+
     public function setAddresses(array $addresses): self
     {
         $this->addresses = $addresses;
@@ -456,27 +456,27 @@ class Entity
         args: ['##object', '#name']
     )]
     private ?string $name = null;
-    
+
     public function init(self $entity): void
     {
         // Called after instantiation
     }
-    
+
     public function prepare(array $rawData): void
     {
         // Called before hydration starts
     }
-    
+
     public function validate(self $entity, ?string $name): void
     {
         // Called before setting name
     }
-    
+
     public function log(self $entity, ?string $name): void
     {
         // Called after setting name
     }
-    
+
     public function finalize(?object $object, array $rawData): void
     {
         // Called after hydration completes
@@ -496,7 +496,6 @@ class Entity
         '##object',                         // Current object
         "expr(source('otherSource')['key'])",  // Other DataSource result
         "expr(context('tenant_id'))",       // Context value
-        "expr(envVar('API_KEY'))",          // Environment variable
         "expr(strictProperty('secret'))",   // Direct property access
     ]
 )]
@@ -519,7 +518,7 @@ class ValidationService
             throw new \InvalidArgumentException("Invalid email: {$email}");
         }
     }
-    
+
     public function validateAge(object $obj, ?int $age): void
     {
         if ($age && ($age < 0 || $age > 150)) {
@@ -540,9 +539,9 @@ class ValidationService
 class Person
 {
     use LoadableTrait;
-    
+
     private int $id;
-    
+
     // Only ONE property explicitly references the MultiPropDataSource
     #[DataSourceRef(id: 'personSource')]
     #[PropertySettingHook(
@@ -551,7 +550,7 @@ class Person
         args: ['##object', '#email']
     )]
     private ?string $email = null;
-    
+
     // Cross-hydrated from 'personSource' result (no explicit DataSourceRef needed)
     #[PropertySettingHook(
         after_set_property: 'validateAge',
@@ -608,10 +607,10 @@ Override the class-level strategy for specific properties:
 class Person
 {
     private ?string $firstName = null;  // Uses class strategy: 'first_name'
-    
+
     #[MappingStrategy(preset: MappingStrategyPreset::FROM_DASH_CASE)]
     private ?string $lastName = null;   // Override: maps from 'last-name'
-    
+
     private ?string $billingAddress = null; // Uses class strategy: 'billing_address'
 }
 
@@ -664,16 +663,16 @@ use Kassko\DataMapper\Attribute\DataSourcesStore;
 class UserProfile
 {
     use LoadableTrait;
-    
+
     private int $userId;
-    
+
     #[DataSourceRef(id: 'userSource')]
     private ?string $role = null;
-    
+
     // NO Needs required - userId and role auto-load because they're in args
     #[DataSourceRef(id: 'preferencesSource')]
     private ?array $preferences = null;
-    
+
     public function getPreferences(): ?array
     {
         $this->loadProperty('preferences');
@@ -699,26 +698,26 @@ use Kassko\DataMapper\Attribute\DataSourcesStore;
 class Order
 {
     use LoadableTrait;
-    
+
     private int $customerId;
     private int $orderId;
-    
+
     #[DataSourceRef(id: 'customerSource')]
     private ?Customer $customer = null;
-    
+
     #[DataSourceRef(id: 'discountSource')]
     private ?float $discount = null;
-    
+
     // orderId auto-loads (it's in args)
     // customer and discount need Needs (they're used in the getter, not in args)
     #[Needs(['customer', 'discount'])]
     #[DataSourceRef(id: 'orderSource')]
     private ?float $totalPrice = null;
-    
+
     public function getTotalPrice(): ?float
     {
         $this->loadProperty('totalPrice');
-        
+
         // customer and discount are used here - loaded via Needs
         if ($this->customer->isPremium()) {
             return $this->totalPrice * (1 - $this->discount);
@@ -744,28 +743,28 @@ use Kassko\DataMapper\Attribute\DataSourcesStore;
 class Example
 {
     use LoadableTrait;
-    
+
     #[DataSourceRef(id: 'sourceA')]
     private ?string $propA = null;
-    
+
     #[DataSourceRef(id: 'sourceB')]
     private ?bool $validator = null;
-    
+
     // propA auto-loads (it's in args)
     // validator needs Needs (it's used in the getter, not in args)
     #[Needs(['validator'])]
     #[DataSourceRef(id: 'sourceC')]
     private ?string $propC = null;
-    
+
     public function getPropC(): ?string
     {
         $this->loadProperty('propC');
-        
+
         // validator is used here - loaded via Needs
         if (!$this->validator) {
             throw new \RuntimeException('Validation failed');
         }
-        
+
         return $this->propC;
     }
 }
@@ -791,9 +790,9 @@ use Kassko\DataMapper\ObjectExtension\LoadableTrait;
 class Product
 {
     use LoadableTrait;
-    
+
     private int $id = 1;
-    
+
     // Load from cache first (priority: 0)
     #[DataSource(
         class: CacheService::class,
@@ -802,7 +801,7 @@ class Product
         priority: 0
     )]
     private ?float $price = null;
-    
+
     // This will override the cached price (priority: 10)
     #[DataSource(
         class: ApiService::class,
@@ -811,7 +810,7 @@ class Product
         priority: 10
     )]
     private ?float $price = null;
-    
+
     public function getPrice(): ?float
     {
         $this->loadProperty('price');
@@ -855,7 +854,7 @@ use Kassko\DataMapper\ObjectExtension\LoadableTrait;
 class Config
 {
     use LoadableTrait;
-    
+
     // Try primary API, then cache, then defaults
     #[DataSourceRef(
         id: 'primaryApi',
@@ -864,7 +863,7 @@ class Config
         priority: 5
     )]
     private ?array $settings = null;
-    
+
     public function getSettings(): ?array
     {
         $this->loadProperty('settings');
@@ -904,15 +903,15 @@ use Kassko\DataMapper\ObjectExtension\LoadableTrait;
 class ApplicationConfig
 {
     use LoadableTrait;
-    
+
     private int $userId = 123;
-    
+
     // Aggregates all three providers (later providers override earlier ones)
     #[DataSourceRef(
         providers: ['systemDefaults', 'userPreferences', 'runtimeOverrides']
     )]
     private ?array $config = null;
-    
+
     public function getConfig(): ?array
     {
         $this->loadProperty('config');
@@ -997,7 +996,7 @@ class Chief
         defaultConfigCandidate: 'default'
     )]
     private ?Office $office = null;
-    
+
     // Override context for nested objects
     #[Context(tier: 'standard')]  // Overrides 'premium' from parent
     private ?Department $department = null;
@@ -1113,10 +1112,10 @@ use Kassko\DataMapper\ObjectExtension\LoadableTrait;
 class User
 {
     use LoadableTrait;
-    
+
     private ?string $externalId;
     private string $userId;
-    
+
     public function __construct(
         // Optional parameter without #[Param] - uses default value
         ?string $externalId = null,
@@ -1149,9 +1148,9 @@ use Kassko\DataMapper\Attribute\Param;
 class Person
 {
     use LoadableTrait;
-    
+
     private ?string $name = null;
-    
+
     public function getName(
         #[Param(value: "expr(service('nameFormatter'))")]
         $formatter = null
@@ -1172,7 +1171,7 @@ use Kassko\DataMapper\Attribute\Param;
 class Person
 {
     private ?string $email = null;
-    
+
     public function setEmail(
         $email,  // First parameter: value from hydration, NO Param
         #[Param(value: "expr(context('emailDomain'))")]
@@ -1262,19 +1261,19 @@ class ChildEntity extends BaseEntity
 {
     use LoadableTrait;
     use DataSourceTrait;
-    
+
     #[DataSourceRef(id: 'parentSource')] // Reference parent's source - works!
     private ?string $fromParent = null;
-    
+
     #[DataSourceRef(id: 'traitSource')] // Reference trait's source - works!
     private ?string $fromTrait = null;
-    
+
     #[DataSourceRef(id: 'childSource')] // Reference own source
     private ?string $fromChild = null;
-    
+
     #[DataSourceRef(id: 'sharedSource')] // Uses child's override, not parent's
     private ?string $sharedValue = null;
-    
+
     public function getFromParent(): ?string
     {
         $this->loadProperty('fromParent');
@@ -1309,7 +1308,7 @@ trait ConfigTrait {}
 class ChildContainer extends BaseContainer
 {
     use ConfigTrait;
-    
+
     #[Property(
         configCandidates: [
             ['id' => 'childConfig', 'when' => "expr(rawDataItemExists('childType'))"],
@@ -1356,12 +1355,12 @@ class Person
 {
     #[Property(sourceField: 'firstName')]
     private ?string $firstName = null;
-    
+
     #[Property(sourceField: 'lastName')]
     private ?string $lastName = null;
-    
+
     private ?string $email = null;
-    
+
     // Getters...
 }
 
@@ -1404,18 +1403,18 @@ class Person
 {
     #[Property(sourceField: 'firstName')]
     private ?string $firstName = null;
-    
+
     #[Property(sourceField: 'lastName')]
     private ?string $lastName = null;
-    
+
     // Deep path: maps from $dto->address->street
     #[Property(sourceField: 'address.street')]
     private ?string $street = null;
-    
+
     // Deep path: maps from $dto->address->city
     #[Property(sourceField: 'address.city')]
     private ?string $city = null;
-    
+
     // Getters...
 }
 
@@ -1457,7 +1456,7 @@ class Order
         outputClass: Money::class
     )]
     private ?Money $total = null;
-    
+
     public function getTotal(): ?Money
     {
         return $this->total;
