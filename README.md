@@ -113,7 +113,7 @@ $person->setId(1);
 $person->getNickName(); // Trigger lazy loading from the nick name referential source
 ```
 
-If your data source class has dependencies and so cannot be instantiated directly (which is a common), you need to configure a service provider which can provide it.
+If your data source class has dependencies and so cannot be instantiated directly (which is common), you need to configure a service provider which can provide it.
 ```php
 $dataMapperbuilder->setContainer($container);
 $dataMapperbuilder->addLocator($serviceLocator);
@@ -271,6 +271,24 @@ class Person
     )]
     private ?string $avatar = null;
 }
+```
+
+#### Expression Language
+
+```php
+#[DataSource(
+    class: ComplexService::class,
+    method: 'process',
+    args: [
+        '#id',                              // Property via getter
+        '!#internalId',                     // Property direct access
+        '##object',                         // Current object
+        "expr(source('otherSource')['key'])",  // Other DataSource result
+        "expr(context('tenant_id'))",       // Context value
+        "expr(strictProperty('secret'))",   // Direct property access
+    ]
+)]
+private ?Result $result = null;
 ```
 
 See more examples [here](EXAMPLE.md).
