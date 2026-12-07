@@ -273,6 +273,37 @@ class Person
 }
 ```
 
+#### Centralize data sources
+
+```php
+use Kassko\DataMapper\Attribute\MultiPropDataSource;
+use Kassko\DataMapper\Attribute\DataSourceRef;
+use Kassko\DataMapper\Attribute\DataSourcesStore;
+
+#[DataSourcesStore([
+    new SinglePropDataSource(id: 'preferencesSource', class: PreferencesDataSource::class, method: 'getPreferences', args: ['#userId', '#role']),
+    new MultiPropDataSource(id: 'userSource', class: UserDataSource::class, method: 'getUser', args: ['#userId'])
+])]
+class UserProfile
+{
+    use LoadableTrait;
+
+    private int $userId;
+
+    #[DataSourceRef(id: 'userSource')]
+    private ?string $role = null;
+
+    #[DataSourceRef(id: 'preferencesSource')]
+    private ?array $preferences = null;
+
+    public function getPreferences(): ?array
+    {
+        $this->loadProperty('preferences');
+        return $this->preferences;
+    }
+}
+```
+
 #### Expression Language
 
 ```php
